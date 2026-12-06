@@ -20,6 +20,8 @@ type HomeLinks struct {
 	Artworks      Link
 	Artwork       Link
 	CreateArtwork Link
+	Media         Link
+	CreateMedia   Link
 }
 
 // ResolveHome requires every link the home promises, failing when the server drops one.
@@ -44,11 +46,21 @@ func ResolveHome(home Home) (HomeLinks, error) {
 	if !ok {
 		return HomeLinks{}, errors.New(`studio: home document missing link "create-artwork"`)
 	}
+	media, ok := home.Links["media"]
+	if !ok {
+		return HomeLinks{}, errors.New(`studio: home document missing link "media"`)
+	}
+	createMedia, ok := home.Links["create-media"]
+	if !ok {
+		return HomeLinks{}, errors.New(`studio: home document missing link "create-media"`)
+	}
 	return HomeLinks{
 		Me:            me,
 		Categories:    categories,
 		Artworks:      artworks,
 		Artwork:       artwork,
 		CreateArtwork: createArtwork,
+		Media:         media,
+		CreateMedia:   createMedia,
 	}, nil
 }

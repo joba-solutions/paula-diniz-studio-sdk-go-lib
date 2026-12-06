@@ -14,6 +14,8 @@ func completeHomeLinks() map[string]Link {
 		"artworks":       {Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
 		"artwork":        {Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
 		"create-artwork": {Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
+		"media":          {Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
+		"create-media":   {Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
 	}
 }
 
@@ -33,6 +35,8 @@ func TestResolveHome(t *testing.T) {
 		Artworks:      Link{Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
 		Artwork:       Link{Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
 		CreateArtwork: Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
+		Media:         Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
+		CreateMedia:   Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
 	}
 	tests := []struct {
 		name    string
@@ -71,6 +75,16 @@ func TestResolveHome(t *testing.T) {
 			wantErr: `home document missing link "create-artwork"`,
 		},
 		{
+			name:    "fails when the media link is missing",
+			home:    Home{Links: homeWithout("media")},
+			wantErr: `home document missing link "media"`,
+		},
+		{
+			name:    "fails when the create-media link is missing",
+			home:    Home{Links: homeWithout("create-media")},
+			wantErr: `home document missing link "create-media"`,
+		},
+		{
 			name:    "reports the first missing link in home order",
 			home:    Home{Links: homeWithout("artworks", "artwork", "create-artwork")},
 			wantErr: `home document missing link "artworks"`,
@@ -106,7 +120,7 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 	if err := json.Unmarshal(data, &home); err != nil {
 		t.Fatalf("decode testdata/home.json: %v", err)
 	}
-	if got, want := len(home.Links), 5; got != want {
+	if got, want := len(home.Links), 7; got != want {
 		t.Errorf("len(Links) = %d, want %d", got, want)
 	}
 	links, err := ResolveHome(home)
@@ -119,6 +133,8 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 		Artworks:      Link{Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
 		Artwork:       Link{Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
 		CreateArtwork: Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
+		Media:         Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
+		CreateMedia:   Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
 	}
 	if links != want {
 		t.Errorf("HomeLinks = %+v, want %+v", links, want)
