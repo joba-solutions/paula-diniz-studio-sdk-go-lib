@@ -57,8 +57,9 @@ func readMe(ctx context.Context) (studio.Me, error) {
 }
 ```
 
-`ResolveHome` requires all five links the home promises: `me`, `categories`, `artworks`,
-`artwork` (templated), and `create-artwork`. It fails when the home drops one.
+`ResolveHome` requires all seven links the home promises: `me`, `categories`, `artworks`,
+`artwork` (templated), `create-artwork`, `media` (templated), and `create-media`. It fails when the
+home drops one.
 
 `studio.Categories` is the fixed category list:
 
@@ -116,6 +117,45 @@ updated, err := studio.UpdateArtwork(ctx, client, created.Links.Update, studio.A
 `studio.Some(value)` sets it, and `studio.Null[T]()` sends an explicit `null`. The API clears
 `year`, `dimensions`, `categoryId`, `exhibition`, `note`, and `slug` with `null`. `version` is
 always required.
+
+## Media
+
+`studio.Media` is one uploaded file: its `id`, `fileHash`, `contentType`, `status`, `width`,
+`height`, `dominantColor`, `derivatives`, `failureReason`, `upload`, timestamps, and `self` link.
+`width`, `height`, and `dominantColor` arrive once the processor finishes; `derivatives` is empty
+until then. `failureReason` is present only when the media is `failed`, and `upload` only when the
+client may upload.
+
+`studio.MediaStatus` is `pending`, `processing`, `ready`, or `failed`.
+
+`CreateMedia` registers the file hash at the `create-media` link and returns the media record:
+
+```go
+media, err := studio.CreateMedia(ctx, client, links.CreateMedia, studio.MediaCreate{
+	FileHash:    fileHash,
+	ContentType: "image/jpeg",
+})
+```
+
+A new media or a failed retry carries `media.Upload`; a duplicate carries none. The call never
+retries and sends no `Idempotency-Key`.
+
+`GetMedia` expands the templated `media` link for an id:
+
+```go
+media, err := studio.GetMedia(ctx, client, links.Media, mediaID)
+```
+
+`Upload` posts the presigned form directly to S3, without the API client and without a bearer token:
+
+```go
+err := studio.Upload(ctx, httpClient, *media.Upload, file, fileSize)
+```
+
+It writes every signed field first and the file last, computes the exact `Content-Length` from the
+field preamble, the file size, and the closing boundary, and streams the body so it is never
+chunked. It applies a five-minute timeout. A non-2xx response returns `*studio.UploadError` with the
+status and the body S3 sent.
 
 `Expand` replaces a templated link's placeholders and `WithQuery` appends query parameters,
 skipping empty values. `GetArtwork` and `ListArtworks` use them.

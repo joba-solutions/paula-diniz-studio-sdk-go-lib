@@ -25,6 +25,17 @@
       "href": "/artworks",
       "rel": "create-artwork",
       "httpMethod": "POST"
+    },
+    "media": {
+      "href": "/media/{id}",
+      "rel": "media",
+      "httpMethod": "GET",
+      "templated": true
+    },
+    "create-media": {
+      "href": "/media",
+      "rel": "create-media",
+      "httpMethod": "POST"
     }
   }
 }
