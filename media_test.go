@@ -58,39 +58,86 @@ func mediaWithUploadJSON() string {
 	}`, mediaID, mediaFileHash, mediaID, mediaUploadID, mediaID, mediaUploadID, mediaID)
 }
 
-func TestMedia_GoldenDocument(t *testing.T) {
-	t.Parallel()
-	data, err := os.ReadFile("testdata/media.json")
-	if err != nil {
-		t.Fatalf("read testdata/media.json: %v", err)
+type derivativeSize struct {
+	width  int
+	height int
+}
+
+func derivativeSet(sizes ...derivativeSize) []MediaDerivative {
+	var derivatives []MediaDerivative
+	for _, size := range sizes {
+		for _, format := range []DerivativeFormat{FormatAVIF, FormatWebP, FormatJPEG} {
+			derivatives = append(derivatives, MediaDerivative{
+				Width:  size.width,
+				Height: size.height,
+				Format: format,
+				Key:    fmt.Sprintf("derivatives/%s/%s/%d.%s", mediaID, mediaUploadID, size.width, format),
+			})
+		}
 	}
-	var media Media
-	if err := json.Unmarshal(data, &media); err != nil {
-		t.Fatalf("decode testdata/media.json: %v", err)
-	}
-	want := Media{
+	return derivatives
+}
+
+func goldenMedia(width, height int, derivatives []MediaDerivative) Media {
+	return Media{
 		ID:            mediaID,
 		FileHash:      mediaFileHash,
 		ContentType:   "image/jpeg",
 		Status:        MediaStatusReady,
-		Width:         ptr(1200),
-		Height:        ptr(1600),
+		Width:         ptr(width),
+		Height:        ptr(height),
 		DominantColor: ptr("#2b3a4a"),
-		Derivatives: []MediaDerivative{
-			{
-				Width:  800,
-				Format: "webp",
-				Key:    "derivatives/" + mediaID + "/" + mediaUploadID + "/800.webp",
-			},
-		},
-		CreatedAt: time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC),
-		UpdatedAt: time.Date(2026, 12, 6, 10, 0, 20, 0, time.UTC),
+		Derivatives:   derivatives,
+		CreatedAt:     time.Date(2026, 12, 6, 10, 0, 0, 0, time.UTC),
+		UpdatedAt:     time.Date(2026, 12, 6, 10, 0, 20, 0, time.UTC),
 		Links: MediaLinks{
 			Self: Link{Href: "/media/" + mediaID, Rel: "self", HTTPMethod: http.MethodGet},
 		},
 	}
-	if !reflect.DeepEqual(media, want) {
-		t.Errorf("Media = %+v, want %+v", media, want)
+}
+
+func TestMedia_GoldenDocuments(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name string
+		file string
+		want Media
+	}{
+		{
+			name: "wide master renders every standard width",
+			file: "testdata/media.json",
+			want: goldenMedia(4000, 3000, derivativeSet(
+				derivativeSize{400, 300},
+				derivativeSize{800, 600},
+				derivativeSize{1600, 1200},
+				derivativeSize{2400, 1800},
+			)),
+		},
+		{
+			name: "narrow master stops at its own width",
+			file: "testdata/media-narrow.json",
+			want: goldenMedia(1000, 750, derivativeSet(
+				derivativeSize{400, 300},
+				derivativeSize{800, 600},
+				derivativeSize{1000, 750},
+			)),
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			data, err := os.ReadFile(tt.file)
+			if err != nil {
+				t.Fatalf("read %s: %v", tt.file, err)
+			}
+			var media Media
+			if err := json.Unmarshal(data, &media); err != nil {
+				t.Fatalf("decode %s: %v", tt.file, err)
+			}
+			if !reflect.DeepEqual(media, tt.want) {
+				t.Errorf("Media = %+v, want %+v", media, tt.want)
+			}
+		})
 	}
 }
 
