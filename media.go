@@ -21,11 +21,24 @@ const (
 	MediaStatusFailed MediaStatus = "failed"
 )
 
+// DerivativeFormat is the image encoding of a media derivative.
+type DerivativeFormat string
+
+const (
+	// FormatAVIF is an AVIF derivative.
+	FormatAVIF DerivativeFormat = "avif"
+	// FormatWebP is a WebP derivative.
+	FormatWebP DerivativeFormat = "webp"
+	// FormatJPEG is a JPEG derivative.
+	FormatJPEG DerivativeFormat = "jpeg"
+)
+
 // MediaDerivative is one processed rendition of a media original.
 type MediaDerivative struct {
-	Width  int    `json:"width"`
-	Format string `json:"format"`
-	Key    string `json:"key"`
+	Width  int              `json:"width"`
+	Height int              `json:"height"`
+	Format DerivativeFormat `json:"format"`
+	Key    string           `json:"key"`
 }
 
 // MediaUpload is a presigned S3 POST the client submits direct: every signed field first, then the

@@ -3,14 +3,81 @@
   "fileHash": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
   "contentType": "image/jpeg",
   "status": "ready",
-  "width": 1200,
-  "height": 1600,
+  "width": 4000,
+  "height": 3000,
   "dominantColor": "#2b3a4a",
   "derivatives": [
     {
+      "width": 400,
+      "height": 300,
+      "format": "avif",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/400.avif"
+    },
+    {
+      "width": 400,
+      "height": 300,
+      "format": "webp",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/400.webp"
+    },
+    {
+      "width": 400,
+      "height": 300,
+      "format": "jpeg",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/400.jpeg"
+    },
+    {
       "width": 800,
+      "height": 600,
+      "format": "avif",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/800.avif"
+    },
+    {
+      "width": 800,
+      "height": 600,
       "format": "webp",
       "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/800.webp"
+    },
+    {
+      "width": 800,
+      "height": 600,
+      "format": "jpeg",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/800.jpeg"
+    },
+    {
+      "width": 1600,
+      "height": 1200,
+      "format": "avif",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/1600.avif"
+    },
+    {
+      "width": 1600,
+      "height": 1200,
+      "format": "webp",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/1600.webp"
+    },
+    {
+      "width": 1600,
+      "height": 1200,
+      "format": "jpeg",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/1600.jpeg"
+    },
+    {
+      "width": 2400,
+      "height": 1800,
+      "format": "avif",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/2400.avif"
+    },
+    {
+      "width": 2400,
+      "height": 1800,
+      "format": "webp",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/2400.webp"
+    },
+    {
+      "width": 2400,
+      "height": 1800,
+      "format": "jpeg",
+      "key": "derivatives/01ARZ3NDEKTSV4RRFFQ69G5M01/01ARZ3NDEKTSV4RRFFQ69G5U01/2400.jpeg"
     }
   ],
   "createdAt": "2026-12-06T10:00:00Z",
