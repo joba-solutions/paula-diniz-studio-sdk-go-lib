@@ -1,0 +1,19 @@
+{
+  "id": "01JX8Z5K4M6Q2R7T9V1W3Y5A7T",
+  "schemaVersion": 2,
+  "snapshotKey": "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7T/content.json",
+  "status": "deployed",
+  "githubRunId": "123456789",
+  "lastKnownStatus": "completed",
+  "lastCheckedAt": "2026-11-12T10:05:00Z",
+  "createdAt": "2026-11-12T10:00:00Z",
+  "deployedAt": "2026-11-12T10:04:00Z",
+  "githubUnavailable": true,
+  "links": {
+    "self": {
+      "href": "/releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7T",
+      "rel": "self",
+      "httpMethod": "GET"
+    }
+  }
+}
