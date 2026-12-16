@@ -32,7 +32,7 @@ type ReleaseLinks struct {
 type Release struct {
 	ID              string        `json:"id"`
 	SchemaVersion   int           `json:"schemaVersion"`
-	SnapshotKey     string        `json:"snapshotKey"`
+	SnapshotKey     string        `json:"snapshotKey,omitempty"`
 	Status          ReleaseStatus `json:"status"`
 	GitHubRunID     *string       `json:"githubRunId,omitempty"`
 	LastKnownStatus *string       `json:"lastKnownStatus,omitempty"`
