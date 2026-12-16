@@ -17,7 +17,6 @@
     {
       "id": "01JX8Z5K4M6Q2R7T9V1W3Y5A7S",
       "schemaVersion": 2,
-      "snapshotKey": "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7S/content.json",
       "status": "failed",
       "failureReason": "The snapshot write failed.",
       "createdAt": "2026-11-11T09:30:00Z",

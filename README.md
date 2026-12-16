@@ -159,7 +159,7 @@ status and the body S3 sent.
 
 ## Releases
 
-`studio.Release` is one release record: its `id`, `schemaVersion`, `snapshotKey`, `status`,
+`studio.Release` is one release record: its `id`, `schemaVersion`, `snapshotKey` (absent on a failed release), `status`,
 `githubRunId`, `lastKnownStatus`, `lastCheckedAt`, `failureReason`, `createdAt`, `deployedAt`, and
 `self` link. `studio.ReleaseStatus` is `queued`, `building`, `deployed`, or `failed`.
 

@@ -16,11 +16,10 @@ import (
 )
 
 const (
-	releaseID                = "01JX8Z5K4M6Q2R7T9V1W3Y5A7R"
-	failedReleaseID          = "01JX8Z5K4M6Q2R7T9V1W3Y5A7S"
-	releaseCursor            = "eyJnc2kxc2siOiJSRUxFQVNFIzIwMjYtMTEtMTFUMDk6MzA6MDBaIzAxSlg4WjVLNE02UTJSN1Q5VjFXM1k1QTdTIn0"
-	releaseSnapshotKey       = "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R/content.json"
-	failedReleaseSnapshotKey = "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7S/content.json"
+	releaseID          = "01JX8Z5K4M6Q2R7T9V1W3Y5A7R"
+	failedReleaseID    = "01JX8Z5K4M6Q2R7T9V1W3Y5A7S"
+	releaseCursor      = "eyJnc2kxc2siOiJSRUxFQVNFIzIwMjYtMTEtMTFUMDk6MzA6MDBaIzAxSlg4WjVLNE02UTJSN1Q5VjFXM1k1QTdTIn0"
+	releaseSnapshotKey = "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R/content.json"
 )
 
 func readReleaseFixture(t *testing.T) []byte {
@@ -46,14 +45,17 @@ func releaseWire(status, failureReason string) string {
 	if failureReason != "" {
 		reason = fmt.Sprintf("\n\t\t\"failureReason\": %q,", failureReason)
 	}
+	snapshotKey := fmt.Sprintf("\n\t\t\"snapshotKey\": %q,", releaseSnapshotKey)
+	if status == string(ReleaseStatusFailed) {
+		snapshotKey = ""
+	}
 	return fmt.Sprintf(`{
 		"id": %q,
-		"schemaVersion": 2,
-		"snapshotKey": %q,
+		"schemaVersion": 2,%s
 		"status": %q,%s
 		"createdAt": "2026-11-12T10:00:00Z",
 		"links": {"self": {"href": "/releases/%s", "rel": "self", "httpMethod": "GET"}}
-	}`, releaseID, releaseSnapshotKey, status, reason, releaseID)
+	}`, releaseID, snapshotKey, status, reason, releaseID)
 }
 
 func TestRelease_GoldenDocument(t *testing.T) {
@@ -77,6 +79,38 @@ func TestRelease_GoldenDocument(t *testing.T) {
 	}
 }
 
+func TestRelease_FailedOmitsSnapshotKey(t *testing.T) {
+	t.Parallel()
+	release := Release{
+		ID:            failedReleaseID,
+		SchemaVersion: 2,
+		Status:        ReleaseStatusFailed,
+		CreatedAt:     time.Date(2026, 11, 11, 9, 30, 0, 0, time.UTC),
+		Links: ReleaseLinks{
+			Self: Link{Href: "/releases/" + failedReleaseID, Rel: "self", HTTPMethod: http.MethodGet},
+		},
+	}
+	encoded, err := json.Marshal(release)
+	if err != nil {
+		t.Fatalf("Marshal() error = %v, want nil", err)
+	}
+	var fields map[string]json.RawMessage
+	if err := json.Unmarshal(encoded, &fields); err != nil {
+		t.Fatalf("Unmarshal() error = %v, want nil", err)
+	}
+	if _, ok := fields["snapshotKey"]; ok {
+		t.Errorf("marshaled failed release has snapshotKey = %s, want the field omitted", fields["snapshotKey"])
+	}
+
+	var decoded Release
+	if err := json.Unmarshal([]byte(releaseWire(string(ReleaseStatusFailed), "The snapshot write failed.")), &decoded); err != nil {
+		t.Fatalf("Unmarshal() error = %v, want nil", err)
+	}
+	if decoded.SnapshotKey != "" {
+		t.Errorf("SnapshotKey = %q, want empty", decoded.SnapshotKey)
+	}
+}
+
 func TestReleaseCollection_GoldenDocument(t *testing.T) {
 	t.Parallel()
 	var collection ReleaseCollection
@@ -97,7 +131,6 @@ func TestReleaseCollection_GoldenDocument(t *testing.T) {
 		{
 			ID:            failedReleaseID,
 			SchemaVersion: 2,
-			SnapshotKey:   failedReleaseSnapshotKey,
 			Status:        ReleaseStatusFailed,
 			FailureReason: ptr("The snapshot write failed."),
 			CreatedAt:     time.Date(2026, 11, 11, 9, 30, 0, 0, time.UTC),
