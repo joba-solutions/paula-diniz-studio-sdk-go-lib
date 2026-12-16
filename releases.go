@@ -28,19 +28,22 @@ type ReleaseLinks struct {
 }
 
 // Release is one immutable snapshot and its build state, as the API returns it. The optional fields
-// are absent until the release advances.
+// are absent until the release advances. GitHubUnavailable is a response-only field set by
+// GET /releases/{id} when the status refresh from GitHub failed; the stored status is still one of
+// the four ReleaseStatus values.
 type Release struct {
-	ID              string        `json:"id"`
-	SchemaVersion   int           `json:"schemaVersion"`
-	SnapshotKey     string        `json:"snapshotKey,omitempty"`
-	Status          ReleaseStatus `json:"status"`
-	GitHubRunID     *string       `json:"githubRunId,omitempty"`
-	LastKnownStatus *string       `json:"lastKnownStatus,omitempty"`
-	LastCheckedAt   *time.Time    `json:"lastCheckedAt,omitempty"`
-	FailureReason   *string       `json:"failureReason,omitempty"`
-	CreatedAt       time.Time     `json:"createdAt"`
-	DeployedAt      *time.Time    `json:"deployedAt,omitempty"`
-	Links           ReleaseLinks  `json:"links"`
+	ID                string        `json:"id"`
+	SchemaVersion     int           `json:"schemaVersion"`
+	SnapshotKey       string        `json:"snapshotKey,omitempty"`
+	Status            ReleaseStatus `json:"status"`
+	GitHubUnavailable bool          `json:"githubUnavailable,omitempty"`
+	GitHubRunID       *string       `json:"githubRunId,omitempty"`
+	LastKnownStatus   *string       `json:"lastKnownStatus,omitempty"`
+	LastCheckedAt     *time.Time    `json:"lastCheckedAt,omitempty"`
+	FailureReason     *string       `json:"failureReason,omitempty"`
+	CreatedAt         time.Time     `json:"createdAt"`
+	DeployedAt        *time.Time    `json:"deployedAt,omitempty"`
+	Links             ReleaseLinks  `json:"links"`
 }
 
 // ReleaseCollectionLinks are the links on one release page.

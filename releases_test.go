@@ -16,10 +16,11 @@ import (
 )
 
 const (
-	releaseID          = "01JX8Z5K4M6Q2R7T9V1W3Y5A7R"
-	failedReleaseID    = "01JX8Z5K4M6Q2R7T9V1W3Y5A7S"
-	releaseCursor      = "eyJnc2kxc2siOiJSRUxFQVNFIzIwMjYtMTEtMTFUMDk6MzA6MDBaIzAxSlg4WjVLNE02UTJSN1Q5VjFXM1k1QTdTIn0"
-	releaseSnapshotKey = "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R/content.json"
+	releaseID            = "01JX8Z5K4M6Q2R7T9V1W3Y5A7R"
+	failedReleaseID      = "01JX8Z5K4M6Q2R7T9V1W3Y5A7S"
+	unavailableReleaseID = "01JX8Z5K4M6Q2R7T9V1W3Y5A7T"
+	releaseCursor        = "eyJnc2kxc2siOiJSRUxFQVNFIzIwMjYtMTEtMTFUMDk6MzA6MDBaIzAxSlg4WjVLNE02UTJSN1Q5VjFXM1k1QTdTIn0"
+	releaseSnapshotKey   = "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R/content.json"
 )
 
 func readReleaseFixture(t *testing.T) []byte {
@@ -36,6 +37,15 @@ func readReleasesFixture(t *testing.T) []byte {
 	data, err := os.ReadFile("testdata/releases.json")
 	if err != nil {
 		t.Fatalf("read testdata/releases.json: %v", err)
+	}
+	return data
+}
+
+func readUnavailableReleaseFixture(t *testing.T) []byte {
+	t.Helper()
+	data, err := os.ReadFile("testdata/release-github-unavailable.json")
+	if err != nil {
+		t.Fatalf("read testdata/release-github-unavailable.json: %v", err)
 	}
 	return data
 }
@@ -76,6 +86,77 @@ func TestRelease_GoldenDocument(t *testing.T) {
 	}
 	if !reflect.DeepEqual(release, want) {
 		t.Errorf("Release = %+v, want %+v", release, want)
+	}
+}
+
+func TestRelease_GitHubUnavailableGoldenDocument(t *testing.T) {
+	t.Parallel()
+	var release Release
+	if err := json.Unmarshal(readUnavailableReleaseFixture(t), &release); err != nil {
+		t.Fatalf("decode testdata/release-github-unavailable.json: %v", err)
+	}
+	checkedAt := time.Date(2026, 11, 12, 10, 5, 0, 0, time.UTC)
+	deployedAt := time.Date(2026, 11, 12, 10, 4, 0, 0, time.UTC)
+	want := Release{
+		ID:                unavailableReleaseID,
+		SchemaVersion:     2,
+		SnapshotKey:       "releases/" + unavailableReleaseID + "/content.json",
+		Status:            ReleaseStatusDeployed,
+		GitHubUnavailable: true,
+		GitHubRunID:       ptr("123456789"),
+		LastKnownStatus:   ptr("completed"),
+		LastCheckedAt:     &checkedAt,
+		CreatedAt:         time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC),
+		DeployedAt:        &deployedAt,
+		Links: ReleaseLinks{
+			Self: Link{Href: "/releases/" + unavailableReleaseID, Rel: "self", HTTPMethod: http.MethodGet},
+		},
+	}
+	if !reflect.DeepEqual(release, want) {
+		t.Errorf("Release = %+v, want %+v", release, want)
+	}
+}
+
+func TestRelease_MarshalsGitHubUnavailableOnlyWhenTrue(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		name        string
+		unavailable bool
+		wantField   bool
+	}{
+		{name: "omitted when false", unavailable: false, wantField: false},
+		{name: "included when true", unavailable: true, wantField: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
+			release := Release{
+				ID:                releaseID,
+				SchemaVersion:     2,
+				SnapshotKey:       releaseSnapshotKey,
+				Status:            ReleaseStatusDeployed,
+				GitHubUnavailable: tt.unavailable,
+				CreatedAt:         time.Date(2026, 11, 12, 10, 0, 0, 0, time.UTC),
+				Links: ReleaseLinks{
+					Self: Link{Href: "/releases/" + releaseID, Rel: "self", HTTPMethod: http.MethodGet},
+				},
+			}
+			encoded, err := json.Marshal(release)
+			if err != nil {
+				t.Fatalf("Marshal() error = %v, want nil", err)
+			}
+			var fields map[string]json.RawMessage
+			if err := json.Unmarshal(encoded, &fields); err != nil {
+				t.Fatalf("Unmarshal() error = %v, want nil", err)
+			}
+			value, ok := fields["githubUnavailable"]
+			if ok != tt.wantField {
+				t.Fatalf("marshaled githubUnavailable present = %v, want %v: %s", ok, tt.wantField, encoded)
+			}
+			if tt.wantField && string(value) != "true" {
+				t.Errorf("marshaled githubUnavailable = %s, want true", value)
+			}
+		})
 	}
 }
 
