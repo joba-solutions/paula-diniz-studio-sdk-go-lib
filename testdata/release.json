@@ -1,0 +1,14 @@
+{
+  "id": "01JX8Z5K4M6Q2R7T9V1W3Y5A7R",
+  "schemaVersion": 2,
+  "snapshotKey": "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R/content.json",
+  "status": "queued",
+  "createdAt": "2026-11-12T10:00:00Z",
+  "links": {
+    "self": {
+      "href": "/releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R",
+      "rel": "self",
+      "httpMethod": "GET"
+    }
+  }
+}

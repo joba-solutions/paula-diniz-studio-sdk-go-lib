@@ -57,9 +57,9 @@ func readMe(ctx context.Context) (studio.Me, error) {
 }
 ```
 
-`ResolveHome` requires all seven links the home promises: `me`, `categories`, `artworks`,
-`artwork` (templated), `create-artwork`, `media` (templated), and `create-media`. It fails when the
-home drops one.
+`ResolveHome` requires all ten links the home promises: `me`, `categories`, `artworks`,
+`artwork` (templated), `create-artwork`, `media` (templated), `create-media`, `releases`,
+`release` (templated), and `create-release`. It fails when the home drops one.
 
 `studio.Categories` is the fixed category list:
 
@@ -157,8 +157,29 @@ field preamble, the file size, and the closing boundary, and streams the body so
 chunked. It applies a five-minute timeout. A non-2xx response returns `*studio.UploadError` with the
 status and the body S3 sent.
 
+## Releases
+
+`studio.Release` is one release record: its `id`, `schemaVersion`, `snapshotKey`, `status`,
+`githubRunId`, `lastKnownStatus`, `lastCheckedAt`, `failureReason`, `createdAt`, `deployedAt`, and
+`self` link. `studio.ReleaseStatus` is `queued`, `building`, `deployed`, or `failed`.
+
+`CreateRelease` posts the empty object to the `create-release` link and returns the release with
+status `queued`; it sends `Idempotency-Key` when one is given and never retries:
+
+```go
+release, err := studio.CreateRelease(ctx, client, links.CreateRelease, idempotencyKey)
+```
+
+`ListReleases` follows the `releases` link with an optional limit and cursor; `GetRelease` expands
+the templated `release` link:
+
+```go
+page, err := studio.ListReleases(ctx, client, links.Releases, 20, "")
+seen, err := studio.GetRelease(ctx, client, links.Release, release.ID)
+```
+
 `Expand` replaces a templated link's placeholders and `WithQuery` appends query parameters,
-skipping empty values. `GetArtwork` and `ListArtworks` use them.
+skipping empty values. `GetArtwork`, `ListArtworks`, `GetRelease`, and `ListReleases` use them.
 
 `Base` is the API origin. Links carry only paths, and the client joins them to `Base`.
 

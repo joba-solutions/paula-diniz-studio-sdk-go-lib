@@ -36,6 +36,22 @@
       "href": "/media",
       "rel": "create-media",
       "httpMethod": "POST"
+    },
+    "releases": {
+      "href": "/releases",
+      "rel": "releases",
+      "httpMethod": "GET"
+    },
+    "release": {
+      "href": "/releases/{id}",
+      "rel": "release",
+      "httpMethod": "GET",
+      "templated": true
+    },
+    "create-release": {
+      "href": "/releases",
+      "rel": "create-release",
+      "httpMethod": "POST"
     }
   }
 }

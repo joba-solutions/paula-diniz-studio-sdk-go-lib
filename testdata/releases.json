@@ -1,0 +1,46 @@
+{
+  "releases": [
+    {
+      "id": "01JX8Z5K4M6Q2R7T9V1W3Y5A7R",
+      "schemaVersion": 2,
+      "snapshotKey": "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R/content.json",
+      "status": "queued",
+      "createdAt": "2026-11-12T10:00:00Z",
+      "links": {
+        "self": {
+          "href": "/releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7R",
+          "rel": "self",
+          "httpMethod": "GET"
+        }
+      }
+    },
+    {
+      "id": "01JX8Z5K4M6Q2R7T9V1W3Y5A7S",
+      "schemaVersion": 2,
+      "snapshotKey": "releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7S/content.json",
+      "status": "failed",
+      "failureReason": "The snapshot write failed.",
+      "createdAt": "2026-11-11T09:30:00Z",
+      "links": {
+        "self": {
+          "href": "/releases/01JX8Z5K4M6Q2R7T9V1W3Y5A7S",
+          "rel": "self",
+          "httpMethod": "GET"
+        }
+      }
+    }
+  ],
+  "nextCursor": "eyJnc2kxc2siOiJSRUxFQVNFIzIwMjYtMTEtMTFUMDk6MzA6MDBaIzAxSlg4WjVLNE02UTJSN1Q5VjFXM1k1QTdTIn0",
+  "links": {
+    "self": {
+      "href": "/releases?limit=2",
+      "rel": "self",
+      "httpMethod": "GET"
+    },
+    "next": {
+      "href": "/releases?cursor=eyJnc2kxc2siOiJSRUxFQVNFIzIwMjYtMTEtMTFUMDk6MzA6MDBaIzAxSlg4WjVLNE02UTJSN1Q5VjFXM1k1QTdTIn0&limit=2",
+      "rel": "next",
+      "httpMethod": "GET"
+    }
+  }
+}
