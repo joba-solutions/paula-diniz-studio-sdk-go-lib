@@ -16,6 +16,9 @@ func completeHomeLinks() map[string]Link {
 		"create-artwork": {Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
 		"media":          {Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
 		"create-media":   {Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
+		"releases":       {Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
+		"release":        {Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
+		"create-release": {Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
 	}
 }
 
@@ -37,6 +40,9 @@ func TestResolveHome(t *testing.T) {
 		CreateArtwork: Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
 		Media:         Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
 		CreateMedia:   Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
+		Releases:      Link{Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
+		Release:       Link{Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
+		CreateRelease: Link{Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
 	}
 	tests := []struct {
 		name    string
@@ -85,9 +91,39 @@ func TestResolveHome(t *testing.T) {
 			wantErr: `home document missing link "create-media"`,
 		},
 		{
+			name:    "fails when the releases link is missing",
+			home:    Home{Links: homeWithout("releases")},
+			wantErr: `home document missing link "releases"`,
+		},
+		{
+			name:    "fails when the release link is missing",
+			home:    Home{Links: homeWithout("release")},
+			wantErr: `home document missing link "release"`,
+		},
+		{
+			name:    "fails when the create-release link is missing",
+			home:    Home{Links: homeWithout("create-release")},
+			wantErr: `home document missing link "create-release"`,
+		},
+		{
 			name:    "reports the first missing link in home order",
 			home:    Home{Links: homeWithout("artworks", "artwork", "create-artwork")},
 			wantErr: `home document missing link "artworks"`,
+		},
+		{
+			name:    "reports an earlier media link before a missing release link",
+			home:    Home{Links: homeWithout("media", "releases")},
+			wantErr: `home document missing link "media"`,
+		},
+		{
+			name:    "reports the releases link before its item and create links",
+			home:    Home{Links: homeWithout("releases", "release", "create-release")},
+			wantErr: `home document missing link "releases"`,
+		},
+		{
+			name:    "reports the release link before the create-release link",
+			home:    Home{Links: homeWithout("release", "create-release")},
+			wantErr: `home document missing link "release"`,
 		},
 	}
 	for _, tt := range tests {
@@ -120,7 +156,7 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 	if err := json.Unmarshal(data, &home); err != nil {
 		t.Fatalf("decode testdata/home.json: %v", err)
 	}
-	if got, want := len(home.Links), 7; got != want {
+	if got, want := len(home.Links), 10; got != want {
 		t.Errorf("len(Links) = %d, want %d", got, want)
 	}
 	links, err := ResolveHome(home)
@@ -135,12 +171,18 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 		CreateArtwork: Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
 		Media:         Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
 		CreateMedia:   Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
+		Releases:      Link{Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
+		Release:       Link{Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
+		CreateRelease: Link{Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
 	}
 	if links != want {
 		t.Errorf("HomeLinks = %+v, want %+v", links, want)
 	}
 	if !links.Artwork.Templated {
 		t.Error("Artwork link is not templated, want a templated link")
+	}
+	if !links.Release.Templated {
+		t.Error("Release link is not templated, want a templated link")
 	}
 	if _, ok := home.Links["self"]; ok {
 		t.Error(`home has a "self" link, want none`)
