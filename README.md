@@ -57,9 +57,10 @@ func readMe(ctx context.Context) (studio.Me, error) {
 }
 ```
 
-`ResolveHome` requires all ten links the home promises: `me`, `categories`, `artworks`,
+`ResolveHome` requires all thirteen links the home promises: `me`, `categories`, `artworks`,
 `artwork` (templated), `create-artwork`, `media` (templated), `create-media`, `releases`,
-`release` (templated), and `create-release`. It fails when the home drops one.
+`release` (templated), `create-release`, `testimonials`, `testimonial` (templated), and
+`create-testimonial`. It fails when the home drops one.
 
 `studio.Categories` is the fixed category list:
 
@@ -120,20 +121,23 @@ always required.
 
 ## Media
 
-`studio.Media` is one uploaded file: its `id`, `fileHash`, `contentType`, `status`, `width`,
-`height`, `dominantColor`, `derivatives`, `failureReason`, `upload`, timestamps, and `self` link.
-`width`, `height`, and `dominantColor` arrive once the processor finishes; `derivatives` is empty
-until then. `failureReason` is present only when the media is `failed`, and `upload` only when the
-client may upload.
+`studio.Media` is one uploaded file: its `id`, `fileHash`, `contentType`, `purpose`, `status`,
+`width`, `height`, `dominantColor`, `derivatives`, `failureReason`, `upload`, timestamps, and `self`
+link. `width`, `height`, and `dominantColor` arrive once the processor finishes; `derivatives` is
+empty until then. `failureReason` is present only when the media is `failed`, and `upload` only when
+the client may upload.
 
-`studio.MediaStatus` is `pending`, `processing`, `ready`, or `failed`.
+`studio.MediaStatus` is `pending`, `processing`, `ready`, or `failed`. `studio.MediaPurpose` is
+`artwork` or `testimonial`; the processor renders a `testimonial` photo in black and white.
 
-`CreateMedia` registers the file hash at the `create-media` link and returns the media record:
+`CreateMedia` registers the file hash, content type, and purpose at the `create-media` link and
+returns the media record. An empty `Purpose` is omitted and the API defaults it to `artwork`:
 
 ```go
 media, err := studio.CreateMedia(ctx, client, links.CreateMedia, studio.MediaCreate{
 	FileHash:    fileHash,
 	ContentType: "image/jpeg",
+	Purpose:     studio.MediaPurposeTestimonial,
 })
 ```
 
@@ -178,8 +182,58 @@ page, err := studio.ListReleases(ctx, client, links.Releases, 20, "")
 seen, err := studio.GetRelease(ctx, client, links.Release, release.ID)
 ```
 
+## Testimonials
+
+`studio.Testimonial` is one client's quote: its `id`, `version`, `published`, `author`, `location`,
+`quote`, `photoMediaId`, `workId`, `sortOrder`, timestamps, actors, and `self` and `update` links.
+`author`, `location`, `quote`, `photoMediaId`, and `workId` are pointers and are nil when the API
+omits them; a draft omits `author`, `location`, and `quote` until they are set.
+
+`GetTestimonial` expands the templated `testimonial` link for an id:
+
+```go
+testimonial, err := studio.GetTestimonial(ctx, client, links.Testimonial, id)
+```
+
+`ListTestimonials` follows the `testimonials` link with a filter and returns one page. `Published`
+is a pointer so `false` is sent; an empty `Cursor` and zero `Limit` are not sent. Follow `Links.Next`
+for the next page.
+
+```go
+collection, err := studio.ListTestimonials(ctx, client, links.Testimonials, studio.TestimonialFilter{
+	Published: &published,
+	Limit:     20,
+})
+// collection.Testimonials, collection.NextCursor, collection.Links.Next
+```
+
+`CreateTestimonial` posts a draft to the `create-testimonial` link. `UpdateTestimonial` patches the
+testimonial at the resource's `update` link. Both decode the returned resource and never retry. When
+the key is not empty, they send it as `Idempotency-Key`.
+
+```go
+created, err := studio.CreateTestimonial(ctx, client, links.CreateTestimonial, studio.TestimonialCreate{
+	Author:   "Author Name",
+	Location: &studio.LocalizedText{PTBR: "São Paulo, Brasil", EN: "São Paulo, Brazil"},
+	Quote:    &studio.LocalizedText{PTBR: "Texto do depoimento.", EN: "Testimonial text."},
+}, idempotencyKey)
+
+updated, err := studio.UpdateTestimonial(ctx, client, created.Links.Update, studio.TestimonialPatch{
+	Version:   created.Version,
+	Published: studio.Some(true),
+	WorkID:    studio.Null[string](),
+}, idempotencyKey)
+```
+
+`studio.TestimonialPatch` is partial: a field left unset is absent from the request,
+`studio.Some(value)` sets it, and `studio.Null[T]()` sends an explicit `null`. The API clears
+`photoMediaId` and `workId` with `null`; `version` is always required.
+
+## Client
+
 `Expand` replaces a templated link's placeholders and `WithQuery` appends query parameters,
-skipping empty values. `GetArtwork`, `ListArtworks`, `GetRelease`, and `ListReleases` use them.
+skipping empty values. `GetArtwork`, `ListArtworks`, `GetRelease`, `ListReleases`, `GetTestimonial`,
+and `ListTestimonials` use them.
 
 `Base` is the API origin. Links carry only paths, and the client joins them to `Base`.
 

@@ -1,0 +1,93 @@
+{
+  "testimonials": [
+    {
+      "id": "01JY2M8Q4R6T8V0W2X4Y6Z8A1B",
+      "version": 3,
+      "published": true,
+      "author": "First Author",
+      "location": {
+        "ptBR": "São Paulo, Brasil",
+        "en": "São Paulo, Brazil"
+      },
+      "quote": {
+        "ptBR": "A obra chegou e transformou o ambiente.",
+        "en": "The work arrived and transformed the room."
+      },
+      "photoMediaId": "01JY2M8Q4R6T8V0W2X4Y6Z8M01",
+      "workId": "01ARZ3NDEKTSV4RRFFQ69G5F02",
+      "sortOrder": 0,
+      "createdAt": "2026-12-19T10:00:00Z",
+      "updatedAt": "2026-12-19T10:30:00Z",
+      "createdBy": {
+        "subject": "user_1",
+        "kind": "artist"
+      },
+      "updatedBy": {
+        "subject": "user_1",
+        "kind": "artist"
+      },
+      "links": {
+        "self": {
+          "href": "/testimonials/01JY2M8Q4R6T8V0W2X4Y6Z8A1B",
+          "rel": "self",
+          "httpMethod": "GET"
+        },
+        "update": {
+          "href": "/testimonials/01JY2M8Q4R6T8V0W2X4Y6Z8A1B",
+          "rel": "update",
+          "httpMethod": "PATCH"
+        }
+      }
+    },
+    {
+      "id": "01JY2M8Q4R6T8V0W2X4Y6Z8A2C",
+      "version": 1,
+      "published": false,
+      "author": "Second Author",
+      "location": {
+        "ptBR": "Curitiba, Brasil",
+        "en": "Curitiba, Brazil"
+      },
+      "quote": {
+        "ptBR": "Encomenda feita com cuidado do início ao fim.",
+        "en": "A commission made with care from start to finish."
+      },
+      "sortOrder": 1,
+      "createdAt": "2026-12-19T11:00:00Z",
+      "updatedAt": "2026-12-19T11:00:00Z",
+      "createdBy": {
+        "subject": "user_1",
+        "kind": "artist"
+      },
+      "updatedBy": {
+        "subject": "user_1",
+        "kind": "artist"
+      },
+      "links": {
+        "self": {
+          "href": "/testimonials/01JY2M8Q4R6T8V0W2X4Y6Z8A2C",
+          "rel": "self",
+          "httpMethod": "GET"
+        },
+        "update": {
+          "href": "/testimonials/01JY2M8Q4R6T8V0W2X4Y6Z8A2C",
+          "rel": "update",
+          "httpMethod": "PATCH"
+        }
+      }
+    }
+  ],
+  "nextCursor": "eyJwayI6IlRFU1RJTU9OSUFMIzAxIn0",
+  "links": {
+    "self": {
+      "href": "/testimonials?limit=2",
+      "rel": "self",
+      "httpMethod": "GET"
+    },
+    "next": {
+      "href": "/testimonials?cursor=eyJwayI6IlRFU1RJTU9OSUFMIzAxIn0&limit=2",
+      "rel": "next",
+      "httpMethod": "GET"
+    }
+  }
+}
