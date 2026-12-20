@@ -15,16 +15,19 @@ var HomeLink = Link{Href: "/", Rel: "home", HTTPMethod: http.MethodGet}
 
 // HomeLinks are the home's links, resolved into the entry points a caller follows.
 type HomeLinks struct {
-	Me            Link
-	Categories    Link
-	Artworks      Link
-	Artwork       Link
-	CreateArtwork Link
-	Media         Link
-	CreateMedia   Link
-	Releases      Link
-	Release       Link
-	CreateRelease Link
+	Me                Link
+	Categories        Link
+	Artworks          Link
+	Artwork           Link
+	CreateArtwork     Link
+	Media             Link
+	CreateMedia       Link
+	Releases          Link
+	Release           Link
+	CreateRelease     Link
+	Testimonials      Link
+	Testimonial       Link
+	CreateTestimonial Link
 }
 
 // ResolveHome requires every link the home promises, failing when the server drops one.
@@ -69,16 +72,31 @@ func ResolveHome(home Home) (HomeLinks, error) {
 	if !ok {
 		return HomeLinks{}, errors.New(`studio: home document missing link "create-release"`)
 	}
+	testimonials, ok := home.Links["testimonials"]
+	if !ok {
+		return HomeLinks{}, errors.New(`studio: home document missing link "testimonials"`)
+	}
+	testimonial, ok := home.Links["testimonial"]
+	if !ok {
+		return HomeLinks{}, errors.New(`studio: home document missing link "testimonial"`)
+	}
+	createTestimonial, ok := home.Links["create-testimonial"]
+	if !ok {
+		return HomeLinks{}, errors.New(`studio: home document missing link "create-testimonial"`)
+	}
 	return HomeLinks{
-		Me:            me,
-		Categories:    categories,
-		Artworks:      artworks,
-		Artwork:       artwork,
-		CreateArtwork: createArtwork,
-		Media:         media,
-		CreateMedia:   createMedia,
-		Releases:      releases,
-		Release:       release,
-		CreateRelease: createRelease,
+		Me:                me,
+		Categories:        categories,
+		Artworks:          artworks,
+		Artwork:           artwork,
+		CreateArtwork:     createArtwork,
+		Media:             media,
+		CreateMedia:       createMedia,
+		Releases:          releases,
+		Release:           release,
+		CreateRelease:     createRelease,
+		Testimonials:      testimonials,
+		Testimonial:       testimonial,
+		CreateTestimonial: createTestimonial,
 	}, nil
 }

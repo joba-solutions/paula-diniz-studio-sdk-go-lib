@@ -52,6 +52,22 @@
       "href": "/releases",
       "rel": "create-release",
       "httpMethod": "POST"
+    },
+    "testimonials": {
+      "href": "/testimonials",
+      "rel": "testimonials",
+      "httpMethod": "GET"
+    },
+    "testimonial": {
+      "href": "/testimonials/{id}",
+      "rel": "testimonial",
+      "httpMethod": "GET",
+      "templated": true
+    },
+    "create-testimonial": {
+      "href": "/testimonials",
+      "rel": "create-testimonial",
+      "httpMethod": "POST"
     }
   }
 }

@@ -6,6 +6,16 @@ import (
 	"time"
 )
 
+// MediaPurpose is what a media is for, which decides how the processor renders it.
+type MediaPurpose string
+
+const (
+	// MediaPurposeArtwork is a colour artwork image. The API defaults an absent purpose to artwork.
+	MediaPurposeArtwork MediaPurpose = "artwork"
+	// MediaPurposeTestimonial is a monochrome testimonial photograph.
+	MediaPurposeTestimonial MediaPurpose = "testimonial"
+)
+
 // MediaStatus is the processing state of a media upload. Uploaded is not a state: the S3 event is
 // the proof.
 type MediaStatus string
@@ -59,6 +69,7 @@ type Media struct {
 	ID            string            `json:"id"`
 	FileHash      string            `json:"fileHash"`
 	ContentType   string            `json:"contentType"`
+	Purpose       MediaPurpose      `json:"purpose"`
 	Status        MediaStatus       `json:"status"`
 	Width         *int              `json:"width,omitempty"`
 	Height        *int              `json:"height,omitempty"`
@@ -71,11 +82,13 @@ type Media struct {
 	Links         MediaLinks        `json:"links"`
 }
 
-// MediaCreate is the file hash and content type of the file the client will upload. The server owns
-// the id, upload id, size, and storage keys.
+// MediaCreate is the file hash, content type, and purpose of the file the client will upload. An
+// empty Purpose is omitted and the API defaults it to artwork. The server owns the id, upload id,
+// size, and storage keys.
 type MediaCreate struct {
-	FileHash    string `json:"fileHash"`
-	ContentType string `json:"contentType"`
+	FileHash    string       `json:"fileHash"`
+	ContentType string       `json:"contentType"`
+	Purpose     MediaPurpose `json:"purpose,omitempty"`
 }
 
 // CreateMedia registers the file hash at the create-media link and returns the media record. A new

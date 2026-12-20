@@ -9,16 +9,19 @@ import (
 
 func completeHomeLinks() map[string]Link {
 	return map[string]Link{
-		"me":             {Href: "/me", Rel: "me", HTTPMethod: "GET"},
-		"categories":     {Href: "/categories", Rel: "categories", HTTPMethod: "GET"},
-		"artworks":       {Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
-		"artwork":        {Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
-		"create-artwork": {Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
-		"media":          {Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
-		"create-media":   {Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
-		"releases":       {Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
-		"release":        {Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
-		"create-release": {Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
+		"me":                 {Href: "/me", Rel: "me", HTTPMethod: "GET"},
+		"categories":         {Href: "/categories", Rel: "categories", HTTPMethod: "GET"},
+		"artworks":           {Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
+		"artwork":            {Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
+		"create-artwork":     {Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
+		"media":              {Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
+		"create-media":       {Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
+		"releases":           {Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
+		"release":            {Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
+		"create-release":     {Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
+		"testimonials":       {Href: "/testimonials", Rel: "testimonials", HTTPMethod: "GET"},
+		"testimonial":        {Href: "/testimonials/{id}", Rel: "testimonial", HTTPMethod: "GET", Templated: true},
+		"create-testimonial": {Href: "/testimonials", Rel: "create-testimonial", HTTPMethod: "POST"},
 	}
 }
 
@@ -33,16 +36,19 @@ func homeWithout(rels ...string) map[string]Link {
 func TestResolveHome(t *testing.T) {
 	t.Parallel()
 	want := HomeLinks{
-		Me:            Link{Href: "/me", Rel: "me", HTTPMethod: "GET"},
-		Categories:    Link{Href: "/categories", Rel: "categories", HTTPMethod: "GET"},
-		Artworks:      Link{Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
-		Artwork:       Link{Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
-		CreateArtwork: Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
-		Media:         Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
-		CreateMedia:   Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
-		Releases:      Link{Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
-		Release:       Link{Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
-		CreateRelease: Link{Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
+		Me:                Link{Href: "/me", Rel: "me", HTTPMethod: "GET"},
+		Categories:        Link{Href: "/categories", Rel: "categories", HTTPMethod: "GET"},
+		Artworks:          Link{Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
+		Artwork:           Link{Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
+		CreateArtwork:     Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
+		Media:             Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
+		CreateMedia:       Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
+		Releases:          Link{Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
+		Release:           Link{Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
+		CreateRelease:     Link{Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
+		Testimonials:      Link{Href: "/testimonials", Rel: "testimonials", HTTPMethod: "GET"},
+		Testimonial:       Link{Href: "/testimonials/{id}", Rel: "testimonial", HTTPMethod: "GET", Templated: true},
+		CreateTestimonial: Link{Href: "/testimonials", Rel: "create-testimonial", HTTPMethod: "POST"},
 	}
 	tests := []struct {
 		name    string
@@ -106,6 +112,21 @@ func TestResolveHome(t *testing.T) {
 			wantErr: `home document missing link "create-release"`,
 		},
 		{
+			name:    "fails when the testimonials link is missing",
+			home:    Home{Links: homeWithout("testimonials")},
+			wantErr: `home document missing link "testimonials"`,
+		},
+		{
+			name:    "fails when the testimonial link is missing",
+			home:    Home{Links: homeWithout("testimonial")},
+			wantErr: `home document missing link "testimonial"`,
+		},
+		{
+			name:    "fails when the create-testimonial link is missing",
+			home:    Home{Links: homeWithout("create-testimonial")},
+			wantErr: `home document missing link "create-testimonial"`,
+		},
+		{
 			name:    "reports the first missing link in home order",
 			home:    Home{Links: homeWithout("artworks", "artwork", "create-artwork")},
 			wantErr: `home document missing link "artworks"`,
@@ -124,6 +145,16 @@ func TestResolveHome(t *testing.T) {
 			name:    "reports the release link before the create-release link",
 			home:    Home{Links: homeWithout("release", "create-release")},
 			wantErr: `home document missing link "release"`,
+		},
+		{
+			name:    "reports the testimonials link before its item and create links",
+			home:    Home{Links: homeWithout("testimonials", "testimonial", "create-testimonial")},
+			wantErr: `home document missing link "testimonials"`,
+		},
+		{
+			name:    "reports the testimonial link before the create-testimonial link",
+			home:    Home{Links: homeWithout("testimonial", "create-testimonial")},
+			wantErr: `home document missing link "testimonial"`,
 		},
 	}
 	for _, tt := range tests {
@@ -156,7 +187,7 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 	if err := json.Unmarshal(data, &home); err != nil {
 		t.Fatalf("decode testdata/home.json: %v", err)
 	}
-	if got, want := len(home.Links), 10; got != want {
+	if got, want := len(home.Links), 13; got != want {
 		t.Errorf("len(Links) = %d, want %d", got, want)
 	}
 	links, err := ResolveHome(home)
@@ -164,16 +195,19 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 		t.Fatalf("ResolveHome() error = %v, want nil", err)
 	}
 	want := HomeLinks{
-		Me:            Link{Href: "/me", Rel: "me", HTTPMethod: "GET"},
-		Categories:    Link{Href: "/categories", Rel: "categories", HTTPMethod: "GET"},
-		Artworks:      Link{Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
-		Artwork:       Link{Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
-		CreateArtwork: Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
-		Media:         Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
-		CreateMedia:   Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
-		Releases:      Link{Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
-		Release:       Link{Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
-		CreateRelease: Link{Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
+		Me:                Link{Href: "/me", Rel: "me", HTTPMethod: "GET"},
+		Categories:        Link{Href: "/categories", Rel: "categories", HTTPMethod: "GET"},
+		Artworks:          Link{Href: "/artworks", Rel: "artworks", HTTPMethod: "GET"},
+		Artwork:           Link{Href: "/artworks/{id}", Rel: "artwork", HTTPMethod: "GET", Templated: true},
+		CreateArtwork:     Link{Href: "/artworks", Rel: "create-artwork", HTTPMethod: "POST"},
+		Media:             Link{Href: "/media/{id}", Rel: "media", HTTPMethod: "GET", Templated: true},
+		CreateMedia:       Link{Href: "/media", Rel: "create-media", HTTPMethod: "POST"},
+		Releases:          Link{Href: "/releases", Rel: "releases", HTTPMethod: "GET"},
+		Release:           Link{Href: "/releases/{id}", Rel: "release", HTTPMethod: "GET", Templated: true},
+		CreateRelease:     Link{Href: "/releases", Rel: "create-release", HTTPMethod: "POST"},
+		Testimonials:      Link{Href: "/testimonials", Rel: "testimonials", HTTPMethod: "GET"},
+		Testimonial:       Link{Href: "/testimonials/{id}", Rel: "testimonial", HTTPMethod: "GET", Templated: true},
+		CreateTestimonial: Link{Href: "/testimonials", Rel: "create-testimonial", HTTPMethod: "POST"},
 	}
 	if links != want {
 		t.Errorf("HomeLinks = %+v, want %+v", links, want)
@@ -183,6 +217,9 @@ func TestResolveHome_GoldenDocument(t *testing.T) {
 	}
 	if !links.Release.Templated {
 		t.Error("Release link is not templated, want a templated link")
+	}
+	if !links.Testimonial.Templated {
+		t.Error("Testimonial link is not templated, want a templated link")
 	}
 	if _, ok := home.Links["self"]; ok {
 		t.Error(`home has a "self" link, want none`)
