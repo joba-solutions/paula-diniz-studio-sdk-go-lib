@@ -69,7 +69,7 @@ categories, err := studio.Get[studio.Categories](ctx, client, links.Categories)
 ```
 
 Each `studio.Category` carries an `id`, a `slug`, and a `name`. `slug` and `name` are each a
-`studio.LocalizedText` with `PTBR` and `EN` values. The five categories come in the API's fixed
+`studio.LocalizedText` with `PTBR` and `EN` values. The six categories come in the API's fixed
 order. The collection has a `self` link and no per-item links.
 
 ## Artworks
