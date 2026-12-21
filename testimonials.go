@@ -15,7 +15,7 @@ type TestimonialLinks struct {
 }
 
 // Testimonial is one client's quote with its optional author, location, quote, photo, and referenced
-// work, and its publish state.
+// works, and its publish state.
 type Testimonial struct {
 	ID           string           `json:"id"`
 	Version      int              `json:"version"`
@@ -24,7 +24,7 @@ type Testimonial struct {
 	Location     *LocalizedText   `json:"location,omitempty"`
 	Quote        *LocalizedText   `json:"quote,omitempty"`
 	PhotoMediaID *string          `json:"photoMediaId,omitempty"`
-	WorkID       *string          `json:"workId,omitempty"`
+	WorkIDs      []string         `json:"workIds"`
 	SortOrder    int              `json:"sortOrder"`
 	CreatedAt    time.Time        `json:"createdAt"`
 	UpdatedAt    time.Time        `json:"updatedAt"`
@@ -40,13 +40,13 @@ type TestimonialCreate struct {
 	Location     *LocalizedText `json:"location,omitempty"`
 	Quote        *LocalizedText `json:"quote,omitempty"`
 	PhotoMediaID string         `json:"photoMediaId,omitempty"`
-	WorkID       string         `json:"workId,omitempty"`
+	WorkIDs      []string       `json:"workIds,omitempty"`
 	SortOrder    int            `json:"sortOrder,omitempty"`
 }
 
 // TestimonialPatch is a partial update. A field left unset is absent from the request, Some sets it,
-// and Null sends an explicit null. The API clears photoMediaId and workId with null; version is
-// required.
+// and Null sends an explicit null. The API clears photoMediaId with null and rejects null for
+// workIds; Some replaces the list and an empty slice clears it. Version is required.
 type TestimonialPatch struct {
 	Version      int                     `json:"version"`
 	Published    Optional[bool]          `json:"published,omitzero"`
@@ -54,7 +54,7 @@ type TestimonialPatch struct {
 	Location     Optional[LocalizedText] `json:"location,omitzero"`
 	Quote        Optional[LocalizedText] `json:"quote,omitzero"`
 	PhotoMediaID Optional[string]        `json:"photoMediaId,omitzero"`
-	WorkID       Optional[string]        `json:"workId,omitzero"`
+	WorkIDs      Optional[[]string]      `json:"workIds,omitzero"`
 	SortOrder    Optional[int]           `json:"sortOrder,omitzero"`
 }
 

@@ -185,9 +185,10 @@ seen, err := studio.GetRelease(ctx, client, links.Release, release.ID)
 ## Testimonials
 
 `studio.Testimonial` is one client's quote: its `id`, `version`, `published`, `author`, `location`,
-`quote`, `photoMediaId`, `workId`, `sortOrder`, timestamps, actors, and `self` and `update` links.
-`author`, `location`, `quote`, `photoMediaId`, and `workId` are pointers and are nil when the API
-omits them; a draft omits `author`, `location`, and `quote` until they are set.
+`quote`, `photoMediaId`, `workIds`, `sortOrder`, timestamps, actors, and `self` and `update` links.
+`workIds` is the ordered list of referenced works and is empty when the testimonial references none.
+`author`, `location`, `quote`, and `photoMediaId` are pointers and are nil when the API omits them;
+a draft omits `author`, `location`, and `quote` until they are set.
 
 `GetTestimonial` expands the templated `testimonial` link for an id:
 
@@ -221,13 +222,15 @@ created, err := studio.CreateTestimonial(ctx, client, links.CreateTestimonial, s
 updated, err := studio.UpdateTestimonial(ctx, client, created.Links.Update, studio.TestimonialPatch{
 	Version:   created.Version,
 	Published: studio.Some(true),
-	WorkID:    studio.Null[string](),
+	WorkIDs:   studio.Some([]string{"01ARZ3NDEKTSV4RRFFQ69G5F02"}),
 }, idempotencyKey)
 ```
 
 `studio.TestimonialPatch` is partial: a field left unset is absent from the request,
 `studio.Some(value)` sets it, and `studio.Null[T]()` sends an explicit `null`. The API clears
-`photoMediaId` and `workId` with `null`; `version` is always required.
+`photoMediaId` with `null` and rejects `null` for `workIds` with `400`. `WorkIDs` is absent when
+unset, replaced by `Some` with a non-nil slice, and cleared by `Some` with an empty slice;
+`studio.Null[[]string]()` sends `null`. `version` is always required.
 
 ## Client
 

@@ -15,10 +15,11 @@ import (
 )
 
 const (
-	testimonialID      = "01JY2M8Q4R6T8V0W2X4Y6Z8A1B"
-	testimonialCursor  = "eyJwayI6IlRFU1RJTU9OSUFMIzAxIn0"
-	testimonialPhotoID = "01JY2M8Q4R6T8V0W2X4Y6Z8M01"
-	testimonialWorkID  = "01ARZ3NDEKTSV4RRFFQ69G5F02"
+	testimonialID           = "01JY2M8Q4R6T8V0W2X4Y6Z8A1B"
+	testimonialCursor       = "eyJwayI6IlRFU1RJTU9OSUFMIzAxIn0"
+	testimonialPhotoID      = "01JY2M8Q4R6T8V0W2X4Y6Z8M01"
+	testimonialWorkID       = "01ARZ3NDEKTSV4RRFFQ69G5F02"
+	testimonialSecondWorkID = "01ARZ3NDEKTSV4RRFFQ69G5F03"
 )
 
 func readTestimonialsFixture(t *testing.T) []byte {
@@ -30,7 +31,11 @@ func readTestimonialsFixture(t *testing.T) []byte {
 	return data
 }
 
-func testimonialJSON(id string, version int) string {
+func testimonialJSON(id string, version int, workIDs ...string) string {
+	quotedWorkIDs := make([]string, len(workIDs))
+	for i, workID := range workIDs {
+		quotedWorkIDs[i] = fmt.Sprintf("%q", workID)
+	}
 	return fmt.Sprintf(`{
 		"id": %q,
 		"version": %d,
@@ -38,6 +43,7 @@ func testimonialJSON(id string, version int) string {
 		"author": "First Author",
 		"location": {"ptBR": "São Paulo, Brasil", "en": "São Paulo, Brazil"},
 		"quote": {"ptBR": "A obra chegou e transformou o ambiente.", "en": "The work arrived and transformed the room."},
+		"workIds": [%s],
 		"sortOrder": 0,
 		"createdAt": "2026-12-19T10:00:00Z",
 		"updatedAt": "2026-12-19T10:00:00Z",
@@ -47,7 +53,7 @@ func testimonialJSON(id string, version int) string {
 			"self": {"href": "/testimonials/%s", "rel": "self", "httpMethod": "GET"},
 			"update": {"href": "/testimonials/%s", "rel": "update", "httpMethod": "PATCH"}
 		}
-	}`, id, version, id, id)
+	}`, id, version, strings.Join(quotedWorkIDs, ","), id, id)
 }
 
 func TestTestimonialCollection_GoldenDocument(t *testing.T) {
@@ -69,7 +75,7 @@ func TestTestimonialCollection_GoldenDocument(t *testing.T) {
 				EN:   "The work arrived and transformed the room.",
 			},
 			PhotoMediaID: ptr(testimonialPhotoID),
-			WorkID:       ptr(testimonialWorkID),
+			WorkIDs:      []string{testimonialWorkID, testimonialSecondWorkID},
 			SortOrder:    0,
 			CreatedAt:    time.Date(2026, 12, 19, 10, 0, 0, 0, time.UTC),
 			UpdatedAt:    time.Date(2026, 12, 19, 10, 30, 0, 0, time.UTC),
@@ -90,6 +96,7 @@ func TestTestimonialCollection_GoldenDocument(t *testing.T) {
 				PTBR: "Encomenda feita com cuidado do início ao fim.",
 				EN:   "A commission made with care from start to finish.",
 			},
+			WorkIDs:   []string{},
 			SortOrder: 1,
 			CreatedAt: time.Date(2026, 12, 19, 11, 0, 0, 0, time.UTC),
 			UpdatedAt: time.Date(2026, 12, 19, 11, 0, 0, 0, time.UTC),
@@ -127,6 +134,7 @@ func TestTestimonial_DraftOmitsContentFields(t *testing.T) {
 		"id": "01JY2M8Q4R6T8V0W2X4Y6Z8A2C",
 		"version": 1,
 		"published": false,
+		"workIds": [],
 		"sortOrder": 0,
 		"createdAt": "2026-12-19T11:00:00Z",
 		"updatedAt": "2026-12-19T11:00:00Z",
@@ -145,9 +153,11 @@ func TestTestimonial_DraftOmitsContentFields(t *testing.T) {
 		t.Errorf("content fields = author %v, location %v, quote %v; want all nil on a draft",
 			testimonial.Author, testimonial.Location, testimonial.Quote)
 	}
-	if testimonial.PhotoMediaID != nil || testimonial.WorkID != nil {
-		t.Errorf("references = photoMediaId %v, workId %v; want both nil",
-			testimonial.PhotoMediaID, testimonial.WorkID)
+	if testimonial.PhotoMediaID != nil {
+		t.Errorf("PhotoMediaID = %v, want nil", testimonial.PhotoMediaID)
+	}
+	if len(testimonial.WorkIDs) != 0 {
+		t.Errorf("WorkIDs = %v, want empty", testimonial.WorkIDs)
 	}
 
 	encoded, err := json.Marshal(testimonial)
@@ -155,10 +165,13 @@ func TestTestimonial_DraftOmitsContentFields(t *testing.T) {
 		t.Fatalf("Marshal() error = %v, want nil", err)
 	}
 	fields := decodeFields(t, encoded)
-	for _, name := range []string{"author", "location", "quote", "photoMediaId", "workId"} {
+	for _, name := range []string{"author", "location", "quote", "photoMediaId"} {
 		if _, ok := fields[name]; ok {
 			t.Errorf("body[%q] is present, want the omitted field absent", name)
 		}
+	}
+	if got, ok := fields["workIds"]; !ok || string(got) != "[]" {
+		t.Errorf("body[\"workIds\"] = %s, want []", got)
 	}
 }
 
@@ -189,6 +202,9 @@ func TestGetTestimonial_ExpandsTemplatedLink(t *testing.T) {
 	}
 	if got, want := testimonial.Links.Update.HTTPMethod, http.MethodPatch; got != want {
 		t.Errorf("Links.Update.HTTPMethod = %q, want %q", got, want)
+	}
+	if got, want := testimonial.WorkIDs, []string{}; !reflect.DeepEqual(got, want) {
+		t.Errorf("WorkIDs = %v, want %v", got, want)
 	}
 }
 
@@ -306,7 +322,7 @@ func TestCreateTestimonial_SendsDraftAndHeaders(t *testing.T) {
 					EN:   "The work arrived and transformed the room.",
 				},
 				PhotoMediaID: testimonialPhotoID,
-				WorkID:       testimonialWorkID,
+				WorkIDs:      []string{testimonialWorkID, testimonialSecondWorkID},
 				SortOrder:    1,
 			},
 			idempotencyKey: "create-testimonial-1",
@@ -315,7 +331,7 @@ func TestCreateTestimonial_SendsDraftAndHeaders(t *testing.T) {
 				"location":     `{"ptBR":"São Paulo, Brasil","en":"São Paulo, Brazil"}`,
 				"quote":        `{"ptBR":"A obra chegou e transformou o ambiente.","en":"The work arrived and transformed the room."}`,
 				"photoMediaId": fmt.Sprintf("%q", testimonialPhotoID),
-				"workId":       fmt.Sprintf("%q", testimonialWorkID),
+				"workIds":      fmt.Sprintf(`[%q,%q]`, testimonialWorkID, testimonialSecondWorkID),
 				"sortOrder":    "1",
 			},
 		},
@@ -342,7 +358,7 @@ func TestCreateTestimonial_SendsDraftAndHeaders(t *testing.T) {
 					authorization:  r.Header.Get("Authorization"),
 					body:           body,
 				}
-				writeJSON(t, w, http.StatusCreated, testimonialJSON(testimonialID, 1))
+				writeJSON(t, w, http.StatusCreated, testimonialJSON(testimonialID, 1, testimonialWorkID, testimonialSecondWorkID))
 			}))
 			t.Cleanup(server.Close)
 
@@ -399,6 +415,9 @@ func TestCreateTestimonial_SendsDraftAndHeaders(t *testing.T) {
 			if got, want := testimonial.Version, 1; got != want {
 				t.Errorf("Version = %d, want %d", got, want)
 			}
+			if got, want := testimonial.WorkIDs, []string{testimonialWorkID, testimonialSecondWorkID}; !reflect.DeepEqual(got, want) {
+				t.Errorf("WorkIDs = %v, want %v", got, want)
+			}
 		})
 	}
 }
@@ -419,7 +438,7 @@ func TestUpdateTestimonial_SendsPatch(t *testing.T) {
 			authorization:  r.Header.Get("Authorization"),
 			body:           body,
 		}
-		writeJSON(t, w, http.StatusOK, testimonialJSON(testimonialID, 4))
+		writeJSON(t, w, http.StatusOK, testimonialJSON(testimonialID, 4, testimonialWorkID, testimonialSecondWorkID))
 	}))
 	t.Cleanup(server.Close)
 
@@ -431,7 +450,7 @@ func TestUpdateTestimonial_SendsPatch(t *testing.T) {
 		Location:     Some(LocalizedText{PTBR: "São Paulo, Brasil", EN: "São Paulo, Brazil"}),
 		Quote:        Some(LocalizedText{PTBR: "A obra chegou.", EN: "The work arrived."}),
 		PhotoMediaID: Null[string](),
-		WorkID:       Some(testimonialWorkID),
+		WorkIDs:      Some([]string{testimonialWorkID, testimonialSecondWorkID}),
 		SortOrder:    Some(0),
 	}
 	testimonial, err := UpdateTestimonial(context.Background(), client, Link{
@@ -467,7 +486,7 @@ func TestUpdateTestimonial_SendsPatch(t *testing.T) {
 		"location":     `{"ptBR":"São Paulo, Brasil","en":"São Paulo, Brazil"}`,
 		"quote":        `{"ptBR":"A obra chegou.","en":"The work arrived."}`,
 		"photoMediaId": "null",
-		"workId":       fmt.Sprintf("%q", testimonialWorkID),
+		"workIds":      fmt.Sprintf(`[%q,%q]`, testimonialWorkID, testimonialSecondWorkID),
 		"sortOrder":    "0",
 	}
 	if got, want := len(request.body), len(wantBody); got != want {
@@ -485,6 +504,9 @@ func TestUpdateTestimonial_SendsPatch(t *testing.T) {
 	}
 	if got, want := testimonial.Version, 4; got != want {
 		t.Errorf("Version = %d, want %d", got, want)
+	}
+	if got, want := testimonial.WorkIDs, []string{testimonialWorkID, testimonialSecondWorkID}; !reflect.DeepEqual(got, want) {
+		t.Errorf("WorkIDs = %v, want %v", got, want)
 	}
 }
 
@@ -510,7 +532,6 @@ func TestTestimonialPatch_DistinguishesAbsentFromNull(t *testing.T) {
 			Published:    Some(false),
 			Author:       Some("First Author"),
 			PhotoMediaID: Null[string](),
-			WorkID:       Null[string](),
 		}
 		encoded, err := json.Marshal(patch)
 		if err != nil {
@@ -518,15 +539,11 @@ func TestTestimonialPatch_DistinguishesAbsentFromNull(t *testing.T) {
 		}
 		fields := decodeFields(t, encoded)
 
-		for _, name := range []string{"photoMediaId", "workId"} {
-			got, ok := fields[name]
-			if !ok {
-				t.Errorf("body[%q] is absent, want null", name)
-				continue
-			}
-			if string(got) != "null" {
-				t.Errorf("body[%q] = %s, want null", name, got)
-			}
+		got, ok := fields["photoMediaId"]
+		if !ok {
+			t.Error("body[\"photoMediaId\"] is absent, want null")
+		} else if string(got) != "null" {
+			t.Errorf("body[\"photoMediaId\"] = %s, want null", got)
 		}
 		want := map[string]string{
 			"version":   "2",
@@ -547,6 +564,62 @@ func TestTestimonialPatch_DistinguishesAbsentFromNull(t *testing.T) {
 			if _, ok := fields[name]; ok {
 				t.Errorf("body[%q] is present, want the unset field absent", name)
 			}
+		}
+	})
+
+	t.Run("encodes workIds as absent, a replacement list, an empty list, or null", func(t *testing.T) {
+		t.Parallel()
+		tests := []struct {
+			name    string
+			workIDs Optional[[]string]
+			want    string
+			present bool
+		}{
+			{
+				name: "omits unset workIds",
+			},
+			{
+				name:    "replaces with the ordered list",
+				workIDs: Some([]string{testimonialSecondWorkID, testimonialWorkID}),
+				want:    fmt.Sprintf(`[%q,%q]`, testimonialSecondWorkID, testimonialWorkID),
+				present: true,
+			},
+			{
+				name:    "clears with an empty list",
+				workIDs: Some([]string{}),
+				want:    `[]`,
+				present: true,
+			},
+			{
+				name:    "sends null",
+				workIDs: Null[[]string](),
+				want:    `null`,
+				present: true,
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
+				encoded, err := json.Marshal(TestimonialPatch{Version: 2, WorkIDs: tt.workIDs})
+				if err != nil {
+					t.Fatalf("Marshal() error = %v, want nil", err)
+				}
+				fields := decodeFields(t, encoded)
+				got, ok := fields["workIds"]
+				if !tt.present {
+					if ok {
+						t.Errorf("body[\"workIds\"] = %s, want the absent field omitted", got)
+					}
+					return
+				}
+				if !ok {
+					t.Errorf("body[\"workIds\"] is absent, want %s", tt.want)
+					return
+				}
+				if string(got) != tt.want {
+					t.Errorf("body[\"workIds\"] = %s, want %s", got, tt.want)
+				}
+			})
 		}
 	})
 
@@ -578,10 +651,71 @@ func TestTestimonialPatch_DistinguishesAbsentFromNull(t *testing.T) {
 				t.Errorf("body[%q] = %s, want %s", name, got, want)
 			}
 		}
-		for _, name := range []string{"published", "author", "location", "workId", "sortOrder"} {
+		for _, name := range []string{"published", "author", "location", "workIds", "sortOrder"} {
 			if _, ok := fields[name]; ok {
 				t.Errorf("body[%q] is present, want the absent field absent", name)
 			}
+		}
+	})
+
+	t.Run("decodes workIds absent, a list, an empty list, and null", func(t *testing.T) {
+		t.Parallel()
+		tests := []struct {
+			name    string
+			source  string
+			want    string
+			present bool
+		}{
+			{
+				name:   "keeps absent workIds absent",
+				source: `{"version":2}`,
+			},
+			{
+				name:    "decodes the ordered list",
+				source:  fmt.Sprintf(`{"version":2,"workIds":[%q,%q]}`, testimonialSecondWorkID, testimonialWorkID),
+				want:    fmt.Sprintf(`[%q,%q]`, testimonialSecondWorkID, testimonialWorkID),
+				present: true,
+			},
+			{
+				name:    "decodes an empty list as present",
+				source:  `{"version":2,"workIds":[]}`,
+				want:    `[]`,
+				present: true,
+			},
+			{
+				name:    "decodes null as an explicit null",
+				source:  `{"version":2,"workIds":null}`,
+				want:    `null`,
+				present: true,
+			},
+		}
+		for _, tt := range tests {
+			t.Run(tt.name, func(t *testing.T) {
+				t.Parallel()
+				var patch TestimonialPatch
+				if err := json.Unmarshal([]byte(tt.source), &patch); err != nil {
+					t.Fatalf("Unmarshal() error = %v, want nil", err)
+				}
+				encoded, err := json.Marshal(patch)
+				if err != nil {
+					t.Fatalf("Marshal() error = %v, want nil", err)
+				}
+				fields := decodeFields(t, encoded)
+				got, ok := fields["workIds"]
+				if !tt.present {
+					if ok {
+						t.Errorf("body[\"workIds\"] = %s, want the absent field omitted", got)
+					}
+					return
+				}
+				if !ok {
+					t.Errorf("body[\"workIds\"] is absent, want %s", tt.want)
+					return
+				}
+				if string(got) != tt.want {
+					t.Errorf("body[\"workIds\"] = %s, want %s", got, tt.want)
+				}
+			})
 		}
 	})
 }
