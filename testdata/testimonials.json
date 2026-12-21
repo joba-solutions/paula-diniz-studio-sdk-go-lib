@@ -14,7 +14,10 @@
         "en": "The work arrived and transformed the room."
       },
       "photoMediaId": "01JY2M8Q4R6T8V0W2X4Y6Z8M01",
-      "workId": "01ARZ3NDEKTSV4RRFFQ69G5F02",
+      "workIds": [
+        "01ARZ3NDEKTSV4RRFFQ69G5F02",
+        "01ARZ3NDEKTSV4RRFFQ69G5F03"
+      ],
       "sortOrder": 0,
       "createdAt": "2026-12-19T10:00:00Z",
       "updatedAt": "2026-12-19T10:30:00Z",
@@ -52,6 +55,7 @@
         "ptBR": "Encomenda feita com cuidado do início ao fim.",
         "en": "A commission made with care from start to finish."
       },
+      "workIds": [],
       "sortOrder": 1,
       "createdAt": "2026-12-19T11:00:00Z",
       "updatedAt": "2026-12-19T11:00:00Z",
